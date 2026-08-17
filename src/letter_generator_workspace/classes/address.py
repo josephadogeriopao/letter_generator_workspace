@@ -1,13 +1,13 @@
 """
-Data Conversion Ingestion Unit Test Suite
------------------------------------------
-Description: Creates temporary custom text layout files using the tilde dialect,
-             runs conversion logic, and asserts column exclusions and data truncations.
+Data Structure Core Models
+--------------------------
+Description: Provides serializable infrastructure models for entities like Address
+             to guarantee standardized layout formatting and text sanitation.
 
 Author: Joseph Adogeri
-Version: 1.0.0
-Since: 2026-08-12
-File: tests/test_converter.py
+Version: 1.0.1
+Since: 2026-08-17
+File: letter_generator_workspace/classes/address.py
 License: MIT
 """
 import json
@@ -17,17 +17,19 @@ from letter_generator_workspace.classes.serializable import SerializableEntity
 
 class Address(SerializableEntity):
     def __init__(self, address1, address2, city, state, zipcode):
-        self.address1 = str(address1).strip().upper()
-        self.address2 = str(address2).strip().upper()
-        self.city = str(city).strip().upper()
-        self.state = str(state).strip().upper()
-        self.zipcode = str(zipcode).strip().upper()
+        # Convert inputs to clean, uppercase strings; safely convert 'nan' or 'None' strings to pure empty strings
+        self.address1 = self.clean_field(address1)
+        self.address2 = self.clean_field(address2)
+        self.city = self.clean_field(city)
+        self.state = self.clean_field(state)
+        self.zipcode = self.clean_field(zipcode)
 
     def __str__(self) -> str:
-        return f'{self.address1} {self.address2} {self.city} {self.state} {self.zipcode}'
+        parts = [self.address1, self.address2, self.city, self.state, self.zipcode]
+        return ' '.join([p for p in parts if p])
 
     def __repr__(self) -> str:
-        return f'{self.address1}{self.address2} {self.city} {self.state} {self.zipcode}'
+        return f"Address(address1='{self.address1}', address2='{self.address2}', city='{self.city}', state='{self.state}', zipcode='{self.zipcode}')"
 
     def to_dict(self) -> dict[str, str]:
         return {
