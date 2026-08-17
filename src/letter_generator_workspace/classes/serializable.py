@@ -1,3 +1,15 @@
+"""
+Data Structure Core Models
+--------------------------
+Description: Universal root mixin enforcing dictionary conversion, static
+             field sanitation, and consistent cross-platform JSON generation.
+
+Author: Joseph Adogeri
+Version: 1.1.0
+Since: 2026-08-17
+File: letter_generator_workspace/classes/serializable.py
+License: MIT
+"""
 import json
 from abc import ABC, abstractmethod
 from typing import Any
