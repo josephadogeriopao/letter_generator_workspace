@@ -10,7 +10,6 @@ Since: 2026-08-17
 File: letter_generator_workspace/classes/owner.py
 License: MIT
 """
-import json
 
 from letter_generator_workspace.classes.serializable import SerializableEntity
 
@@ -42,6 +41,4 @@ class Owner(SerializableEntity):
             "tax_year": self.tax_year,
         }
 
-    def to_json(self) -> str:
-        """Flattens the owner attributes into a JSON string for template generation."""
-        return json.dumps(self.to_dict())
+
