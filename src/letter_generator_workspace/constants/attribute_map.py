@@ -63,7 +63,7 @@ class Lat5LayoutConstants:
     """Standardized source file fields for LAT-5 personal property asset declarations."""
     # Identification Fallbacks
     PARID: tuple[str, ...] = ('PARID','PARCELID','PARCEL_ID','PARCEL')
-    OWNER: tuple[str, ...] = ('OWNER', 'OWNER_NAME', 'OWN1', 'OWNERNAME')
+    OWNERNAME: tuple[str, ...] = ('OWNER', 'OWNER_NAME', 'OWN1', 'OWNERNAME')
     ALTID: tuple[str, ...] = ('ALTID','ALT_ID', 'TAXBILL', 'TAX_BILL','TAX_BILL_NO')
     TAXYR: tuple[str, ...] = ('TAXYR', 'TAX_YEAR', 'TAX_YR', 'CURTAXYR')
 
