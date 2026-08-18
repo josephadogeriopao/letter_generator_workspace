@@ -70,6 +70,7 @@ class Lat5LayoutConstants:
     # Layout Address Map
     ADDRESS1: tuple[str, ...] = ('ADDRESS1', 'ADDR1')
     ADDRESS2: tuple[str, ...] = ('ADDRESS2', 'ADDR2')
+    ADDRESS3: tuple[str, ...] = ('ADDRESS3', 'ADDR3')
     CITYNAME: tuple[str, ...] = ('CITYNAME', 'CITY')
     STATECODE: tuple[str, ...] = ('STATECODE', 'STATE')
     ZIP1: tuple[str, ...] =  ('ZIP1', 'ZIPCODE')
