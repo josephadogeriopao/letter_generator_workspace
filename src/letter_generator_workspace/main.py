@@ -106,15 +106,5 @@ def main() -> None:
 
     print("🏁 Processing sequence concluded.")
 
-    # Keeping your original playground debugging logs intact
-    print("\n--- Sandbox Playground Data Check ---")
-    owner: Owner = Owner("John Doe", "12345-UNIVERSEST", "123456789", 2027)
-    address: Address = Address("1234 BAKER ST", "SUITE B", "METAIRIE", "LA", "70002")
-    lat5: Lat5 = Lat5(owner, address, "X", "X", "X", "x")
-    print("Owner Properties:", owner.__dict__)
-    print("Address Properties:", address.__dict__)
-    print("Lat5 Properties:", lat5.__dict__)
-
-
 if __name__ == '__main__':
     main()

@@ -19,7 +19,7 @@ class Lat5(AssessorDocumentRecord):
     """Clean data container holding explicit field entities for a LAT-5 layout form."""
 
     def __init__(self, owner: Owner, address: Address, inventory: str, fixed_assets: str, leaseholds: str,
-                 aircraft: str) -> None:
+                 aircraft: str, leased_equipment: str) -> None:
         self.owner = owner
         self.address = address
 
@@ -28,6 +28,7 @@ class Lat5(AssessorDocumentRecord):
         self.fixed_assets = self.clean_field(fixed_assets)
         self.leaseholds = self.clean_field(leaseholds)
         self.aircraft = self.clean_field(aircraft)
+        self.leased_equipment = self.clean_field(leased_equipment)
 
         # Enforce validation requirements from the abstract parent class
         super().__init__()
@@ -48,5 +49,6 @@ class Lat5(AssessorDocumentRecord):
             "inventory": self.inventory,
             "fixed_assets": self.fixed_assets,
             "leaseholds": self.leaseholds,
-            "aircraft": self.aircraft
+            "aircraft": self.aircraft,
+            "leased_equipment": self.leased_equipment
         }

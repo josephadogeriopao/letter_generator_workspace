@@ -44,6 +44,9 @@ class Lat5Transformer(RecordTransformer[Lat5]):
             raw_state = str(self._resolve_field(sanitized_row, lat5_config.STATECODE)).strip().upper()
             raw_zip = str(self._resolve_field(sanitized_row, lat5_config.ZIP1)).strip()
 
+            raw_aircraft = self._resolve_field(sanitized_row, lat5_config.AIRCRAFT)
+            raw_leased_equipment = self._resolve_field(sanitized_row, lat5_config.LEASED_EQUIPMENT)
+
             # Compile your standardized City, State Zip string
             city_state_zip = f"{raw_city}, {raw_state} {raw_zip}".strip()
 
@@ -87,7 +90,8 @@ class Lat5Transformer(RecordTransformer[Lat5]):
                 inventory=sanitized_row.get(lat5_config.INVENTORY, ""),
                 fixed_assets=sanitized_row.get(lat5_config.FIXED_ASSETS, ""),
                 leaseholds=sanitized_row.get(lat5_config.LEASEHOLDS, ""),
-                aircraft=sanitized_row.get(lat5_config.AIRCRAFT, "")
+                aircraft=raw_aircraft,
+                leased_equipment=raw_leased_equipment
             )
 
             lat5_records.append(lat5_form)

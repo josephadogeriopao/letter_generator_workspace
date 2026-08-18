@@ -58,6 +58,16 @@ def insert_code128_barcode(doc_path, output_path, all_parcel_ids, output_dir):
         barcode_instance.save(temp_filename, options=options)
         full_image_path = f"{temp_filename}.png"
 
+        # =========================================================================
+        # 🎯 BARCODE POSITIONING WORKAROUND (SHIFT LEFT TO ALIGN)
+        # =========================================================================
+        # Assign a negative left indent to shift the whole block leftward.
+        # -0.15 Inches is typical, but you can adjust this value to match your margins.
+        paragraph_obj.paragraph_format.left_indent = Inches(-0.10)
+
+        # Explicitly enforce clean left alignment initialization for this block
+        paragraph_obj.alignment = 0  # 0 matches the constant for Left Alignment
+
         for run in paragraph_obj.runs:
             if placeholder in run.text:
                 run.text = run.text.replace(placeholder, "")

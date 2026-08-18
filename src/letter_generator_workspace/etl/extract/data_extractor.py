@@ -79,7 +79,7 @@ class DataExtractor:
         if df.empty:
             return []
 
-        # Apply sanitation rules to the layout matrix matrix to strip spaces and clean out NaNs
+        # Apply sanitation rules to the layout matrix to strip spaces and clean out NaNs
         df.columns = df.columns.str.strip()
         df.dropna(how='all', inplace=True)
         df = df.fillna('')

@@ -79,7 +79,8 @@ class Lat5LayoutConstants:
     INVENTORY: str = 'INVENTORY'
     FIXED_ASSETS: str = 'FIXED_ASSETS'
     LEASEHOLDS: str = 'LEASEHOLDS'
-    AIRCRAFT: str = 'AIRCRAFT'
+    AIRCRAFT: tuple[str, ...] = ('AIRCRAFT', 'AIRCRAFTS')
+    LEASED_EQUIPMENT: tuple[str, ...] = ('LEASED_EQUIPMENT','LEASED_EQUIPMENTS','LEASED EQUIPMENT','LEASED EQUIPMENTS')
 
 
 # =====================================================================

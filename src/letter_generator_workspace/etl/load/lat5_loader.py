@@ -1,18 +1,22 @@
 import os
 import win32com.client
-from mailmerge import MailMerge
-from pypdf import PdfReader, PdfWriter
 
 from letter_generator_workspace.classes.lat5 import Lat5
 from letter_generator_workspace.constants.job_config import JOB_REGISTRY, AssessorDocumentType
+from letter_generator_workspace.utils.barcode import insert_code128_barcode
+from letter_generator_workspace.utils.pdf import convert_docx_to_pdf, extract_sample_page
+
+
+# Import your isolated functional utility modules cleanly
+
 
 
 class Lat5Loader:
-    """Handles the sequential compiling, barcoding, and rendering of bulk documents into PDF layers."""
+    """Handles presentation rendering by orchestrating Word generation, barcode stamping, and PDF printing."""
 
     def __init__(self, output_dir: str):
         self.output_dir = output_dir
-        # Resolve configurations dynamically from your central registry
+        # Pre-resolve system configuration properties directly from your global registry layout
         config = JOB_REGISTRY[AssessorDocumentType.LAT5]
         self.template_path = config.template_path
         self.file_prefix = config.file_prefix
@@ -20,8 +24,8 @@ class Lat5Loader:
 
     def load(self, cleaned_records: list[Lat5], base_filename: str, notify_callback=None) -> win32com.client.CBR:
         """
-        Executes unified batch mailmerging, stamps barcodes, drives Word COM
-        automation to output a master PDF file layer, and saves out a 1-page QA sheet.
+        Executes uniform batch document generation, stamps barcodes, drives Word
+        automation to output a master PDF layer, and saves out a 1-page sample testing file.
         """
 
         def update_status(text):
@@ -35,7 +39,7 @@ class Lat5Loader:
         os.makedirs(self.output_dir, exist_ok=True)
 
         if not cleaned_records:
-            update_status("⚠️ No cleaned LAT 5 objects available to load.")
+            update_status("⚠️ No cleaned LAT 5 domain instances available to load.")
             return None
 
         update_status("📋 Compiling database records for MailMerge matrix...")
@@ -47,7 +51,15 @@ class Lat5Loader:
             parcel_id = str(lat5_item.owner.parcel_id).strip() if lat5_item.owner.parcel_id else ""
             all_parcel_ids_list.append(parcel_id)
 
-            # Replicate standard numerical display rules and map to template expected tags
+            # Determine if either Leased Equipment or Aircraft tracking variables are active
+            # Assumes your domain object exposes these raw properties or you pass them via the item instance
+            has_leased = str(getattr(lat5_item, "leased_equipment", "")).strip().upper() == "X"
+            has_aircraft = str(getattr(lat5_item, "aircraft", "")).strip().upper() == "X"
+
+            # Ternary evaluation: If either flag checks out as true, output "X", otherwise leave blank
+            combined_asset_status = "X" if (has_leased or has_aircraft) else ""
+
+            # Replicate standard numerical formatting constraints and map to your template fields
             merge_data = {
                 "OWNERNAME": lat5_item.owner.owner_name,
                 "PARID": parcel_id,
@@ -58,12 +70,12 @@ class Lat5Loader:
                 "INVENTORY": self._format_numeric(lat5_item.inventory),
                 "FIXED_ASSETS": self._format_numeric(lat5_item.fixed_assets),
                 "LEASEHOLDS": self._format_numeric(lat5_item.leaseholds),
-                "AIRCRAFT": self._format_numeric(lat5_item.aircraft),
+                "LEASED_EQUIPMENT_AND_AIRCRAFT": combined_asset_status,
                 "TAXYR": lat5_item.owner.tax_year
             }
             merge_records_list.append(merge_data)
 
-        # Establish standard normalized output destination layout file paths
+        # Standard absolute destination path assignments
         master_docx_path = os.path.normpath(
             os.path.join(self.output_dir, f"{self.file_prefix}_Mailmerge_{base_filename}.docx"))
         master_pdf_path = os.path.normpath(os.path.join(self.output_dir, f"{self.file_prefix}_{base_filename}.pdf"))
@@ -74,6 +86,7 @@ class Lat5Loader:
         # STEP A: MERGE ALL ROWS INTO A SINGLE UNIFIED MASTER DOCX FILE
         # =========================================================================
         update_status("📝 Merging records into Master Word template...")
+        from mailmerge import MailMerge
         with MailMerge(self.template_path) as document:
             document.merge_templates(merge_records_list, separator="page_break")
             document.write(master_docx_path)
@@ -89,41 +102,24 @@ class Lat5Loader:
         # STEP C: CONVERT THE COMPLETE MASTER FILE INTO A SINGLE MASTER PDF
         # =========================================================================
         update_status("🖨️ Word converting Master document to PDF...")
-        word_app = win32com.client.Dispatch("Word.Application")
-        word_app.Visible = False
-        word_app.DisplayAlerts = 0
-
-        doc_obj = word_app.Documents.Open(master_docx_path)
-        doc_obj.ExportAsFixedFormat(
-            OutputFileName=master_pdf_path,
-            ExportFormat=17,  # wdExportFormatPDF
-            OpenAfterExport=False,
-            OptimizeFor=0,  # wdExportOptimizeForPrint
-            CreateBookmarks=0  # wdExportCreateNoBookmarks
-        )
-        doc_obj.Close(False)
+        word_app = convert_docx_to_pdf(master_docx_path, master_pdf_path)
         print(f"  > Saved Master PDF document layer to: {master_pdf_path}")
 
         # =========================================================================
         # STEP D: EXTRACT FIRST PAGE TO GENERATE THE SINGLE TEST FILE
         # =========================================================================
         update_status("🔬 Extracting sample validation PDF sheet...")
-        pdf_reader = PdfReader(master_pdf_path)
-        pdf_writer = PdfWriter()
-
-        if len(pdf_reader.pages) > 0:
-            pdf_writer.add_page(pdf_reader.pages[0])
-            with open(test_sample_pdf_path, "wb") as sample_out:
-                pdf_writer.write(sample_out)
+        try:
+            extract_sample_page(master_pdf_path, test_sample_pdf_path)
             print(f"  > Saved Single Page Validation File to: {test_sample_pdf_path}")
-        else:
-            print("⚠️ Warning: Output master PDF contains zero layout pages.")
+        except Exception as pdf_error:
+            print(f"  ⚠️ Warning: Failed to extract sample page from master PDF: {pdf_error}")
 
         update_status("🚀 Wrapping up final cycles...")
         return word_app
 
     def _format_numeric(self, value) -> str:
-        """Replicates old project float / int currency conversion styling."""
+        """Replicates float / int currency formatting rules securely."""
         if value is None or value == "":
             return ""
         try:
